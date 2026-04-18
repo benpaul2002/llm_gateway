@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+ollama
+pydantic
+python-dotenv
+redis
+aiokafka
+scikit-learn
+prometheus-fastapi-instrumentator

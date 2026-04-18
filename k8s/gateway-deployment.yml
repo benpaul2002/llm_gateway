@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: llm-gateway
+  template:
+    metadata:
+      labels:
+        app: llm-gateway
+    spec:
+      containers:
+        - name: llm-gateway
+          image: llm-gateway:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          env:
+            - name: OLLAMA_BASE_URL
+              value: http://ollama:11434
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: redpanda:9092
+            - name: KAFKA_TOPIC
+              value: llm-events
+            - name: OLLAMA_MODEL_EASY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-gateway-secrets
+                  key: OLLAMA_MODEL_EASY
+            - name: OLLAMA_MODEL_MEDIUM
+              valueFrom:
+                secretKeyRef:
+                  name: llm-gateway-secrets
+                  key: OLLAMA_MODEL_MEDIUM
+            - name: OLLAMA_MODEL_HARD
+              valueFrom:
+                secretKeyRef:
+                  name: llm-gateway-secrets
+                  key: OLLAMA_MODEL_HARD

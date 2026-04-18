@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-cost-tracker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llm-cost-tracker
+  template:
+    metadata:
+      labels:
+        app: llm-cost-tracker
+    spec:
+      containers:
+        - name: llm-cost-tracker
+          image: llm-cost-tracker:latest
+          imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: redpanda:9092
+            - name: KAFKA_TOPIC
+              value: llm-events
+            - name: REDIS_URL
+              value: redis://redis:6379

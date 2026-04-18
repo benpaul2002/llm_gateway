@@ -1,0 +1,15 @@
+name: LLM Gateway CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build gateway
+        run: docker build -f gateway/Dockerfile .
+
+      - name: Build cost_tracker
+        run: docker build -f cost_tracker/Dockerfile .

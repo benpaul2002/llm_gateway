@@ -1,0 +1,4 @@
+aiokafka
+redis
+python-dotenv
+pydantic
