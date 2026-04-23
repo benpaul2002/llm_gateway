@@ -1,5 +1,6 @@
 from locust import HttpUser, task, between
 import uuid
+import os
 
 EASY_PROMPTS = [
     "What is 2 + 2?",
@@ -14,15 +15,15 @@ MEDIUM_PROMPTS = [
 ]
 
 HARD_PROMPTS = [
-    "Write a Python function that implements a binary search tree with insert and search methods.",
-    "Explain the CAP theorem and its implications for distributed systems design.",
-    "Compare and contrast transformer-based and RNN-based language models.",
+    "Design a distributed rate limiter that works across multiple data centers.",
+    "Write a detailed analysis of the causes and consequences of the 2008 financial crisis.",
+    "Design a fault-tolerant message queue with at-least-once delivery guarantees.",
 ]
 
 
 class GatewayUser(HttpUser):
-    host = "http://localhost:8000"
-    wait_time = between(1, 3)
+    host = os.environ.get("GATEWAY_URL", "http://localhost:80")
+    wait_time = between(10, 30)
 
     def on_start(self):
         self.user_id = str(uuid.uuid4())

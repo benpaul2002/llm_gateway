@@ -50,6 +50,7 @@ async def chat(request: ChatRequest):
     async def event_stream():
         router_provider = router.route(request)
         model_name = router_provider.resolve_model(request)
+        llm_requests.labels(model=model_name).inc()
         start_time = time.time()
         event = Event(user_id=request.user_id, model=model_name, tokens=0, cost_usd=0.0, latency_ms=0, success=False)
         async for chunk in router_provider.chat(request):
@@ -62,7 +63,6 @@ async def chat(request: ChatRequest):
         latency = time.time() - start_time
         event.latency_ms = int(latency * 1000)
         event.success = True
-        llm_requests.labels(model=model_name).inc()
         llm_tokens.labels(model=model_name).inc(event.tokens)
         llm_latency.labels(model=model_name).observe(latency)
         try:

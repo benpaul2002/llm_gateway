@@ -1,5 +1,6 @@
 from redis.asyncio import Redis
 import time
+import uuid
 
 class RateLimiter:
     def __init__(self, redis_client: Redis, limit: int, window: int):
@@ -13,6 +14,6 @@ class RateLimiter:
         await self.redis_client.zremrangebyscore(key, 0, current_time - self.window)
         allowed = await self.redis_client.zcard(key) < self.limit
         if allowed:
-            await self.redis_client.zadd(key, {current_time: current_time})
+            await self.redis_client.zadd(key, {str(uuid.uuid4()): current_time})
             await self.redis_client.expire(key, self.window)
         return allowed

@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from aiokafka import AIOKafkaConsumer
 from pydantic import BaseModel
 
@@ -14,8 +16,16 @@ class KafkaConsumer:
         self.consumer = AIOKafkaConsumer(topic, bootstrap_servers=bootstrap_servers, group_id="cost-tracker")
         self.topic = topic
 
-    async def start(self):
-        await self.consumer.start()
+    async def start(self, retries: int = 10, delay: float = 3.0):
+        for attempt in range(1, retries + 1):
+            try:
+                await self.consumer.start()
+                return
+            except Exception as e:
+                if attempt == retries:
+                    raise
+                logging.warning("Kafka not ready (attempt %d/%d): %s. Retrying in %.0fs...", attempt, retries, e, delay)
+                await asyncio.sleep(delay)
 
     async def stop(self):
         await self.consumer.stop()
